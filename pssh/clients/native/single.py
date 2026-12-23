@@ -615,10 +615,9 @@ class SSHClient(BaseSSHClient):
             return self._copy_remote_dir(file_list, remote_file,
                                          local_file, sftp,
                                          encoding=encoding)
-        destination = os.path.join(os.path.sep, os.path.sep.join(
-            [_dir for _dir in local_file.split('/')
-             if _dir][:-1]))
-        self._make_local_dir(destination)
+        destination = os.path.dirname(local_file)
+        if destination:
+            self._make_local_dir(destination)
         self.sftp_get(sftp, remote_file, local_file)
         logger.info("Copied local file %s from remote destination %s:%s",
                     local_file, self.host, remote_file)
@@ -676,10 +675,9 @@ class SSHClient(BaseSSHClient):
         elif local_file.endswith('/'):
             remote_filename = remote_file.rsplit('/')[-1]
             local_file += remote_filename
-        destination = os.path.join(os.path.sep, os.path.sep.join(
-            [_dir for _dir in local_file.split('/')
-             if _dir][:-1]))
-        self._make_local_dir(destination)
+        destination = os.path.dirname(local_file)
+        if destination:
+            self._make_local_dir(destination)
         self._scp_recv(remote_file, local_file)
         logger.info("SCP local file %s from remote destination %s:%s",
                     local_file, self.host, remote_file)
